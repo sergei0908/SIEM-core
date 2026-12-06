@@ -1,0 +1,6 @@
+mode,events_acknowledged,batch_size,workers,seconds,eps,http_p95_ms,http_p99_ms,target_eps
+
+raw,40821591,2000,4,40.063,1018934,9.6,11.45,0
+
+normalized,40821591,2000,4,68.5186,595774,15.6,17.55,0
+

@@ -1,0 +1,4 @@
+mode,events_acknowledged,batch_size,workers,seconds,eps,http_p95_ms,http_p99_ms,target_eps,kafka_warmup_events,kafka_partition_0_with_warmup,kafka_partition_1_with_warmup,kafka_partition_2_with_warmup
+
+kafka,40821591,2000,4,348.3328,117191,81.78,86.57,0,4,12844843,14044040,13932712
+
