@@ -1,0 +1,39 @@
+acknowledgements:
+  enabled: true
+
+sources:
+  dns_http:
+    type: http_server
+    address: 0.0.0.0:8080
+    framing:
+      method: newline_delimited
+    decoding:
+      codec: json
+
+transforms:
+  normalize_dns:
+    type: remap
+    inputs: [dns_http]
+    source: |
+      fields = split(string!(.raw_event), ",")
+      .relative_seconds = to_int!(fields[0])
+      .source_host = fields[1]
+      .destination_host = fields[2]
+      .collected_ms = to_unix_timestamp(now(), unit: "milliseconds")
+
+sinks:
+  publish_dns:
+    type: kafka
+    inputs: [normalize_dns]
+    bootstrap_servers: kafka:9092
+    topic: ${BENCH_TOPIC}
+    key_field: source_host
+    encoding:
+      codec: json
+    librdkafka_options:
+      acks: all
+      enable.idempotence: "true"
+    buffer:
+      type: memory
+      max_events: 10000
+      when_full: block

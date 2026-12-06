@@ -1,0 +1,38 @@
+acknowledgements:
+  enabled: true
+
+sources:
+  raw_http:
+    type: http_server
+    address: 0.0.0.0:8080
+    framing:
+      method: newline_delimited
+    decoding:
+      codec: json
+  normalize_http:
+    type: http_server
+    address: 0.0.0.0:8081
+    framing:
+      method: newline_delimited
+    decoding:
+      codec: json
+
+transforms:
+  normalize_dns:
+    type: remap
+    inputs: [normalize_http]
+    source: |
+      fields = split(string!(.raw_event), ",")
+      .relative_seconds = to_int!(fields[0])
+      .source_host = fields[1]
+      .destination_host = fields[2]
+
+sinks:
+  discard_raw:
+    type: blackhole
+    inputs: [raw_http]
+    print_interval_secs: 0
+  discard_normalized:
+    type: blackhole
+    inputs: [normalize_dns]
+    print_interval_secs: 0

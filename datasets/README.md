@@ -38,6 +38,18 @@ python datasets/download_ait_ads.py
 - **Mordor, EVTX-ATTACK-SAMPLES, Loghub, BOTS v3** — через GitHub-репозитории по ссылкам в таблице.
 - **CIC-IDS2017** — ссылка «Download this dataset» на странице UNB.
 
+## LANL DNS для нагрузочного стенда
+
+Для полной серии используется весь архив `dns.txt.gz` из LANL Comprehensive, Multi-Source Cyber-Security Events, всего 40 821 591 событие. Каждая строка задаёт время DNS-запроса, компьютер-источник и компьютер, имя которого разрешалось. Описание и порядок полей приведены у авторов. [LANL](https://csr.lanl.gov/data/cyber1/)
+
+Копия для замера загружена с [зеркала Imperial College London](https://lanl.ma.ic.ac.uk/data/cyber1/dns.txt.gz). Локальный путь — `datasets/raw/lanl/dns.txt.gz`. SHA-256 скачанного архива — `a08deb5ba0beec2fcc4b69e112941fb1d59a192acefd587fe48219b5aecb9ca2`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\experiments\run_lanl_benchmarks.ps1
+```
+
+DNS-поток подходит для замеров доставки и хранения. В файле DNS нет разметки инцидентов. Для оценки качества корреляции нужно отдельно выбрать соответствующие размеченные события.
+
 ## AIT-ADS: формат
 
 В `ait_ads.zip` 16 файлов, по два на каждый из 8 сценариев (fox, harrison, russellmitchell,
