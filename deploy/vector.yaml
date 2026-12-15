@@ -1,0 +1,97 @@
+data_dir: /var/lib/vector
+acknowledgements:
+  enabled: true
+
+sources:
+  event_http:
+    type: http_server
+    address: 0.0.0.0:8080
+    framing:
+      method: newline_delimited
+    decoding:
+      codec: json
+
+transforms:
+  canonical_event:
+    type: remap
+    inputs: [event_http]
+    drop_on_error: true
+    drop_on_abort: true
+    reroute_dropped: true
+    source: |
+      event_id = string!(.event_id)
+      dataset = string!(.dataset)
+      raw = string!(.raw_event)
+      if event_id == "" || dataset == "" || raw == "" {
+        abort
+      }
+
+      event_time = null
+      relative_time = null
+      event_type = ""
+      source_host = ""
+      destination_host = ""
+      attributes = {}
+      if dataset == "lanl-dns" {
+        fields = split(raw, ",")
+        if length(fields) != 3 || !match(string!(fields[0]), r'^\d+$') {
+          abort
+        }
+        relative_time = to_int!(fields[0])
+        event_type = "dns.lookup"
+        source_host = fields[1]
+        destination_host = fields[2]
+      } else {
+        event_type = string!(.event_type)
+        if event_type == "" {
+          abort
+        }
+        source_host = string(.source_host) ?? ""
+        destination_host = string(.destination_host) ?? ""
+        if exists(.event_time) && .event_time != null {
+          event_time = parse_timestamp!(string!(.event_time), format: "%+")
+        }
+        if exists(.attributes) {
+          attributes = object!(.attributes)
+        }
+      }
+
+      . = {
+        "event_id": event_id,
+        "dataset": dataset,
+        "event_type": event_type,
+        "event_time": event_time,
+        "event_time_offset_s": relative_time,
+        "source_host": source_host,
+        "destination_host": destination_host,
+        "attributes_json": encode_json(attributes),
+        "raw_event": raw,
+        "collected_at": now()
+      }
+
+sinks:
+  clickhouse:
+    type: clickhouse
+    inputs: [canonical_event]
+    endpoint: http://clickhouse:8123
+    database: siem
+    table: events
+    auth:
+      strategy: basic
+      user: siem
+      password: ${SIEM_CLICKHOUSE_PASSWORD}
+    date_time_best_effort: true
+    batch:
+      max_events: 10000
+      timeout_secs: 1
+    buffer:
+      type: disk
+      max_size: 2147483648
+      when_full: block
+
+  rejected:
+    type: file
+    inputs: [canonical_event.dropped]
+    path: /var/lib/vector/rejected.ndjson
+    encoding:
+      codec: json
