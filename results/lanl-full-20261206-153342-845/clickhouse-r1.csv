@@ -1,0 +1,8 @@
+database,dataset,schema,rows,batch_setting,insert_seconds,insert_eps,bytes_on_disk,bytes_per_alert,compression_ratio,query_median_wall_ms
+
+siem_bench_20261206_123400_309cca6c,lanl-dns,raw,40821591,100000,119.9782,340242,505092999,12.37,2.42,559.4
+
+siem_bench_20261206_123400_309cca6c,lanl-dns,normalized,40821591,100000,115.2571,354179,228250597,5.59,2.15,189.5
+
+siem_bench_20261206_123400_309cca6c,lanl-dns,hybrid,40821591,100000,169.0582,241465,534928693,13.1,2.44,208.7
+

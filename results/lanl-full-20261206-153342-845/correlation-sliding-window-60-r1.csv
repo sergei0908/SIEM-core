@@ -1,0 +1,4 @@
+algorithm,events,window_s,threshold,target_eps,wall_s,events_per_s,alerts,sampled_processing_p99_us,latency_samples,peak_process_rss_bytes
+
+sliding,40821591,60,100,0,31.558,1293542,407,1.1,39864,41574400
+

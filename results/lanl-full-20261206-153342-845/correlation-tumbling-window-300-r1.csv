@@ -1,0 +1,4 @@
+algorithm,events,window_s,threshold,target_eps,wall_s,events_per_s,alerts,sampled_processing_p99_us,latency_samples,peak_process_rss_bytes
+
+tumbling,40821591,300,100,0,30.647,1331972,14357,0.9,39864,22974464
+

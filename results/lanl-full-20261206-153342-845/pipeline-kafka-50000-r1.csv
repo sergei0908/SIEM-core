@@ -1,0 +1,2 @@
+kind,table,topic,shippers,target_eps,expected,kafka_records,rows,unique_ids,missing_ids,duplicates,complete,prefill_s,http_ack_s,http_eps,http_batch_p99_ms,completion_s,effective_written_eps,pipeline_p50_ms,pipeline_p95_ms,pipeline_p99_ms,outage_start_ms,outage_end_ms,post_outage_to_last_write_s
+kafka,dns_bench.events_d42631a9aaa1,lanl-full-d42631a9aaa1,1,50000,40821591,40821591,40821591,40821591,0,0,True,0,816.431,50000,73.32849991507828,819.036,49841,133.69743,188.08224,219.18813,0,0,

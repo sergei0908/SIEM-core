@@ -1,0 +1,33 @@
+acknowledgements:
+  enabled: true
+
+sources:
+  dns_kafka:
+    type: kafka
+    bootstrap_servers: kafka:9092
+    topics: ["${BENCH_TOPIC}"]
+    group_id: ${BENCH_GROUP}
+    auto_offset_reset: earliest
+    commit_interval_ms: 1000
+    decoding:
+      codec: json
+
+sinks:
+  clickhouse:
+    type: clickhouse
+    inputs: [dns_kafka]
+    endpoint: http://clickhouse:8123
+    database: dns_bench
+    table: ${BENCH_TABLE}
+    auth:
+      strategy: basic
+      user: bench
+      password: bench
+    skip_unknown_fields: true
+    batch:
+      max_events: 10000
+      timeout_secs: 1
+    buffer:
+      type: memory
+      max_events: 20000
+      when_full: block

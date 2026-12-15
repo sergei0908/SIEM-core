@@ -1,0 +1,41 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    profiles: [pipeline]
+    environment:
+      CLICKHOUSE_USER: bench
+      CLICKHOUSE_PASSWORD: bench
+    mem_limit: 3g
+    volumes:
+      - pipeline_data:/var/lib/clickhouse
+    healthcheck:
+      test: [CMD, clickhouse-client, --user, bench, --password, bench, --query, SELECT 1]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  shipper:
+    image: timberio/vector:0.41.1-debian
+    profiles: [pipeline]
+    command: [--config, /etc/vector/bench.yaml]
+    environment:
+      BENCH_TOPIC: ${BENCH_TOPIC:-lanl-dns-bench}
+      BENCH_GROUP: ${BENCH_GROUP:-lanl-bench-shipper}
+      BENCH_TABLE: ${BENCH_TABLE:-events}
+    volumes:
+      - ./vector_lanl_shipper.yaml:/etc/vector/bench.yaml:ro
+
+  direct:
+    image: timberio/vector:0.41.1-debian
+    profiles: [pipeline]
+    command: [--config, /etc/vector/bench.yaml]
+    environment:
+      BENCH_TABLE: ${BENCH_TABLE:-events}
+    ports:
+      - "127.0.0.1:18083:8080"
+    volumes:
+      - ./vector_lanl_direct.yaml:/etc/vector/bench.yaml:ro
+    restart: "no"
+
+volumes:
+  pipeline_data:
